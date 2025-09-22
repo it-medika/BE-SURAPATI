@@ -1,0 +1,40 @@
+{
+  "name": "deir",
+  "version": "1.0.0",
+  "description": "",
+  "main": "JsDocComments.js",
+  "scripts": {
+    "start": "nodemon server.js"
+  },
+  "author": "deir",
+  "license": "ISC",
+  "dependencies": {
+    "async-mutex": "^0.5.0",
+    "axios": "^0.21.1",
+    "bcrypt": "^5.0.0",
+    "body-parser": "^1.15.2",
+    "cors": "^2.8.5",
+    "crypto": "^1.0.1",
+    "dotenv": "^8.2.0",
+    "express": "^4.14.0",
+    "express-fileupload": "^1.2.1",
+    "express-validator": "^7.0.1",
+    "fs": "^0.0.1-security",
+    "https": "^1.0.0",
+    "json-to-txt": "^2.1.1",
+    "jsonwebtoken": "^8.5.1",
+    "lz-string": "^1.5.0",
+    "moment": "^2.29.1",
+    "morgan": "^1.7.0",
+    "multer": "^1.4.2",
+    "object-helper-js": "^1.0.2",
+    "parse-json": "^5.1.0",
+    "sequelize": "^5.22.3",
+    "sequelize-cli": "^2.5.1",
+    "tedious": "^9.2.1",
+    "util": "^0.12.3"
+  },
+  "devDependencies": {
+    "nodemon": "^1.19.4"
+  }
+}
