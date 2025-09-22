@@ -6,6 +6,7 @@ const routes = [
   require("./routes/UserRoute"),
   require("./routes/PasienRoute"),
   require("./routes/StockCardRoute"),
+  require("./routes/BillingRoute"),
 ];
 
 module.exports = function router(app, db) {
