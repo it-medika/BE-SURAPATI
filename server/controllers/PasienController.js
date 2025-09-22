@@ -46,19 +46,38 @@ module.exports = (db) => {
       throw err;
     }
   }
+  async function getPasienByPeriode(dari, sampai) {
+    try {
+      const query = `
+      SELECT *
+      FROM m_pasien 
+      WHERE lastUpdate BETWEEN :dari AND :sampai
+      ORDER BY lastUpdate DESC
+    `;
+
+      const results = await db.sequelize.query(query, {
+        replacements: { dari, sampai },
+        type: QueryTypes.SELECT,
+      });
+
+      return results;
+    } catch (err) {
+      console.error("getPasienByPeriode Error:", err.message);
+      throw err;
+    }
+  }
 
   return {
     getPasienByKTP: async (req, res) => {
       const { noka } = req.params;
       const data = await searchPasienByKtp(noka);
-      const jumlah_data = data.count;
-      res.json({ data, jumlah_data });
+      res.json({ jumlah_data: data.length, data });
     },
     getPasienByName: async (req, res) => {
       try {
         const { nama_pasien } = req.params;
         const data = await searchPasienByName(nama_pasien);
-        res.json({ data, jumlah_data: data.length });
+        res.json({ jumlah_data: data.length, data });
       } catch (err) {
         console.error("Error getPasienByName:", err);
         res.status(500).json({ error: "Terjadi kesalahan server" });
@@ -142,6 +161,16 @@ module.exports = (db) => {
       //     },
       //   });
       // }
+    },
+    getPasienByPeriode: async (req, res) => {
+      try {
+        const { dari, sampai } = req.params;
+        const data = await getPasienByPeriode(dari, sampai);
+        res.json({ jumlah_data: data.length, data });
+      } catch (err) {
+        console.error("Error getPasienByPeriode:", err);
+        res.status(500).json({ error: "Terjadi kesalahan server" });
+      }
     },
   };
 };

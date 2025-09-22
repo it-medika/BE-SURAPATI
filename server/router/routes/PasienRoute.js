@@ -6,7 +6,12 @@ module.exports = (app, db) => {
 
   router.get("/getPasienByKTP/:noka", controller.getPasienByKTP);
   router.get("/getPasienByName/:nama_pasien", controller.getPasienByName);
-  router.post("/pasienBaru", controller.pasienBaru);
+  // router.post("/pasienBaru", controller.pasienBaru);
+
+  router.get(
+    "/getPasienByPeriode/:dari/:sampai",
+    controller.getPasienByPeriode
+  );
 
   app.use("/pasien", router);
 };
