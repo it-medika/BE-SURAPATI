@@ -5,6 +5,7 @@ const routes = [
   require("./routes/AuthRoute"),
   require("./routes/UserRoute"),
   require("./routes/PasienRoute"),
+  require("./routes/StockCardRoute"),
 ];
 
 module.exports = function router(app, db) {
