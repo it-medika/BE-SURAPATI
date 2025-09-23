@@ -1,13 +1,13 @@
 const { QueryTypes } = require("sequelize");
 
 module.exports = (db) => {
-  // 🔹 Route 1: Ambil billing saja
-  async function getBillingByPeriode(dari, sampai) {
+  // 🔹 Route 1: Ambil sales saja
+  async function getSalesByPeriode(dari, sampai) {
     const query = `
       SELECT *
-      FROM t_billing
-      WHERE lastUpdate BETWEEN :dari AND :sampai
-      ORDER BY lastUpdate DESC
+      FROM t_sales
+      WHERE tgl_faktur BETWEEN :dari AND :sampai
+      ORDER BY tgl_faktur DESC
     `;
     return await db.sequelize.query(query, {
       replacements: { dari, sampai },
@@ -16,13 +16,13 @@ module.exports = (db) => {
   }
 
   // 🔹 Route 2: Ambil item berdasarkan periode (JOIN)
-  async function getBillingItemByPeriode(dari, sampai) {
+  async function getSalesItemByPeriode(dari, sampai) {
     const query = `
       SELECT i.*
-      FROM t_billing b
-      INNER JOIN t_billing_item i ON b.no_reg = i.no_reg
-      WHERE b.lastUpdate BETWEEN :dari AND :sampai
-      ORDER BY i.no_reg
+      FROM t_sales b
+      INNER JOIN t_sales_item i ON b.no_faktur = i.no_faktur
+      WHERE b.tgl_faktur BETWEEN :dari AND :sampai
+      ORDER BY i.no_faktur
     `;
     return await db.sequelize.query(query, {
       replacements: { dari, sampai },
@@ -32,25 +32,25 @@ module.exports = (db) => {
 
   return {
     // Controller untuk route 1
-    getBillingByPeriode: async (req, res) => {
+    getSalesByPeriode: async (req, res) => {
       try {
         const { dari, sampai } = req.params;
-        const data = await getBillingByPeriode(dari, sampai);
+        const data = await getSalesByPeriode(dari, sampai);
         res.json({ jumlah_data: data.length, data });
       } catch (err) {
-        console.error("Error getBillingByPeriode:", err);
+        console.error("Error getSalesByPeriode:", err);
         res.status(500).json({ error: "Terjadi kesalahan server" });
       }
     },
 
     // Controller untuk route 2
-    getBillingItemByPeriode: async (req, res) => {
+    getSalesItemByPeriode: async (req, res) => {
       try {
         const { dari, sampai } = req.params;
-        const item = await getBillingItemByPeriode(dari, sampai);
+        const item = await getSalesItemByPeriode(dari, sampai);
         res.json({ jumlah_item: item.length, item });
       } catch (err) {
-        console.error("Error getBillingItemByPeriode:", err);
+        console.error("Error getSalesItemByPeriode:", err);
         res.status(500).json({ error: "Terjadi kesalahan server" });
       }
     },
