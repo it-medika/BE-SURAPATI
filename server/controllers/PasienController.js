@@ -131,11 +131,6 @@ module.exports = (db) => {
     cols: COLS,
     keys: KEYS,
     labelForMessage: "Data Pasien",
-    formatResponse: ({ inserted, updated }) => ({
-      message: "Migrasi Data Pasien Selesai",
-      pasien_baru: inserted,
-      pasien_lama: updated,
-    }),
   });
 
   return {

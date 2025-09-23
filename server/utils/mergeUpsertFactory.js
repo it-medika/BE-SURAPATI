@@ -24,20 +24,25 @@ function buildMergeSQL(table, cols, updateable, keyFields, batch) {
   const replacements = [];
   for (const r of batch) for (const c of cols) replacements.push(r[c] ?? null);
 
-  const srcCols = cols.join(", ");
-  const setList = updateable.map((c) => `t.${c} = src.${c}`).join(", ");
+  // quote identifier pakai bracket biar aman dari reserved words
+  const qi = (name) => `[${String(name).replace(/\]/g, "]]")}]`;
+
+  const qTable = qi(table);
+  const qCols = cols.map(qi);
+  const srcCols = qCols.join(", ");
+  const setList = updateable.map((c) => `t.${qi(c)} = src.${qi(c)}`).join(", ");
 
   // minimal ada 1 key disuplai
   const anyKeySupplied = `(${keyFields
-    .map((k) => `src.${k} IS NOT NULL`)
+    .map((k) => `src.${qi(k)} IS NOT NULL`)
     .join(" OR ")})`;
   // semua key yang disuplai harus match (key yang NULL diabaikan)
   const allSuppliedMatch = keyFields
-    .map((k) => `(src.${k} IS NULL OR t.${k} = src.${k})`)
+    .map((k) => `(src.${qi(k)} IS NULL OR t.${qi(k)} = src.${qi(k)})`)
     .join(" AND ");
 
   const sql = `
-MERGE INTO ${table} WITH (HOLDLOCK) AS t
+MERGE INTO ${qTable} WITH (HOLDLOCK) AS t
 USING (VALUES ${valuesClause}) AS src (${srcCols})
 ON (
   ${anyKeySupplied}
@@ -48,7 +53,7 @@ WHEN MATCHED THEN
   UPDATE SET ${setList}
 WHEN NOT MATCHED BY TARGET THEN
   INSERT (${srcCols})
-  VALUES (${cols.map((c) => `src.${c}`).join(", ")})
+  VALUES (${cols.map((c) => `src.${qi(c)}`).join(", ")})
 OUTPUT $action AS action;
 `;
   return { sql, replacements };
@@ -57,7 +62,7 @@ OUTPUT $action AS action;
 // --- factory handler: bikin controller add* generik ---
 function makeBulkMergeUpsertHandler(
   db,
-  { table, cols, keys, updateable, labelForMessage = "Data" }
+  { table, cols, keys, updateable, labelForMessage = "Data", formatResponse }
 ) {
   const UPDATEABLE = updateable ?? cols.filter((c) => c !== "id");
 
@@ -89,7 +94,7 @@ function makeBulkMergeUpsertHandler(
       const maxParams = 2000;
       const paramsPerRow = cols.length;
       let batchSize = Math.max(1, Math.floor(maxParams / paramsPerRow));
-      batchSize = Math.min(batchSize, 100); // atur ceiling agar query tetap ringan
+      batchSize = Math.min(batchSize, 100); // ceiling agar query tetap ringan
 
       let inserted = 0,
         updated = 0;
@@ -120,11 +125,15 @@ function makeBulkMergeUpsertHandler(
         }
       }
 
-      return res.json({
-        message: `Migrasi ${labelForMessage} Selesai`,
-        [`${table}_baru`]: inserted,
-        [`${table}_lama`]: updated,
-      });
+      const payload = formatResponse
+        ? formatResponse({ inserted, updated, batchSize })
+        : {
+            message: `Migrasi ${labelForMessage} Selesai`,
+            insert: inserted,
+            update: updated,
+          };
+
+      return res.json(payload);
     } catch (err) {
       console.error(`MERGE ${table} error:`, err);
       return res.status(500).json({

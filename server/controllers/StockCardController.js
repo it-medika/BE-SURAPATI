@@ -1,4 +1,5 @@
 const { QueryTypes } = require("sequelize");
+const { makeBulkMergeUpsertHandler } = require("../utils/mergeUpsertFactory");
 
 module.exports = (db) => {
   async function getStockCardByPeriode(dari, sampai) {
@@ -22,6 +23,51 @@ module.exports = (db) => {
     }
   }
 
+  const COLS_STOCK_CARD = [
+    "id",
+    "deptGroupId",
+    "branch",
+    "month",
+    "year",
+    "itemId",
+    "invType",
+    "docId",
+    "docDate",
+    "supplierId",
+    "fakturId",
+    "deptId",
+    "warehouseId",
+    "inOut",
+    "sQty",
+    "sPrice",
+    "sValue",
+    "iQty",
+    "iPrice",
+    "iValue",
+    "oQty",
+    "oPrice",
+    "oValue",
+    "qty",
+    "saldo",
+    "status",
+    "batchNo",
+    "expireDate",
+    "remark",
+    "updateBy",
+    "lastUpdate",
+  ];
+
+  const KEYS_STOCK_CARD = ["id", "itemId", "docId"];
+
+  const addStockCard = makeBulkMergeUpsertHandler(db, {
+    table: "t_stock_card",
+    cols: COLS_STOCK_CARD,
+    keys: KEYS_STOCK_CARD,
+    // update semua kolom kecuali kunci
+    updateable: COLS_STOCK_CARD.filter((c) => !KEYS_STOCK_CARD.includes(c)),
+    labelForMessage: "Data Stock Card",
+  });
+
   return {
     getStockCardByPeriode: async (req, res) => {
       try {
@@ -33,5 +79,6 @@ module.exports = (db) => {
         res.status(500).json({ error: "Terjadi kesalahan server" });
       }
     },
+    addStockCard,
   };
 };

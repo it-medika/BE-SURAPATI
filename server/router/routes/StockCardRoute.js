@@ -9,5 +9,7 @@ module.exports = (app, db) => {
     controller.getStockCardByPeriode
   );
 
+  router.post("/addStockCard", controller.addStockCard);
+
   app.use("/stockcard", router);
 };

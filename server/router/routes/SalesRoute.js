@@ -10,5 +10,8 @@ module.exports = (app, db) => {
     controller.getSalesItemByPeriode
   );
 
+  router.post("/addSales", controller.addSales);
+  router.post("/addSalesItem", controller.addSalesItem);
+
   app.use("/sales", router);
 };
