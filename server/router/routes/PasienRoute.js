@@ -13,5 +13,7 @@ module.exports = (app, db) => {
     controller.getPasienByPeriode
   );
 
+  router.post("/addPasien", controller.addPasien);
+
   app.use("/pasien", router);
 };
