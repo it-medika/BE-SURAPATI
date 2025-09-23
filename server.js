@@ -3,7 +3,6 @@ const express = require("express");
 const morgan = require("morgan");
 const fileUpload = require("express-fileupload");
 const db = require("./server/config/db");
-const env = require("./server/config/env");
 const router = require("./server/router/index");
 
 const app = express();

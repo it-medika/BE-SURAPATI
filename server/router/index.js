@@ -2,8 +2,6 @@
 
 const routes = [
   // antrol
-  require("./routes/AuthRoute"),
-  require("./routes/UserRoute"),
   require("./routes/PasienRoute"),
   require("./routes/StockCardRoute"),
   require("./routes/SalesRoute"),
